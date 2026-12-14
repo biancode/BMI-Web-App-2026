@@ -1,1 +1,81 @@
-# Styles
+/* Gewichtseingabe – Farben wie Dashboard und Einstellungen.
+   Nur innerhalb von .weight-page, da die Seite in index.html eingebettet wird. */
+
+.weight-page {
+  max-width: 420px;
+  font-family: Arial, Helvetica, sans-serif;
+  color: #1f2937;
+}
+
+.weight-page h1 {
+  margin: 0 0 16px;
+  font-size: 26px;
+  font-weight: 700;
+  color: #111827;
+}
+
+.weight-form {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.weight-form label {
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+
+.weight-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.weight-row input {
+  flex: 1;
+  min-width: 0;
+  padding: 10px 12px;
+  border: 1px solid #e5e7eb;
+  border-radius: 8px;
+  background: #f4f6f8;
+  color: inherit;
+  font: inherit;
+}
+
+.weight-row span {
+  color: #6b7280;
+}
+
+.weight-row button {
+  padding: 10px 20px;
+  border: 0;
+  border-radius: 8px;
+  background: #1f2937;
+  color: #ffffff;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.weight-row button:hover {
+  opacity: 0.88;
+}
+
+.weight-row input:focus-visible,
+.weight-row button:focus-visible {
+  outline: 2px solid #1f2937;
+  outline-offset: 2px;
+}
+
+#weight-result {
+  margin: 0;
+  min-height: 1.2em;
+  font-size: 0.85rem;
+  color: #6b7280;
+}
+
+.weight-page a {
+  display: inline-block;
+  margin-top: 16px;
+  color: #1f2937;
+}

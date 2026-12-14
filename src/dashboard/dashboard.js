@@ -1,8 +1,3 @@
-// github issues aktualisieren
-//
-// modul durch ki ersetzen (neuer branch)
-// -> direkt testen mit playwright
-
 /**
  * Data class representing a single BMI tracking record.
  */
@@ -15,14 +10,14 @@ class BmiTracking {
      */
     constructor(date, bmi, weightKg = null, heightCm = null) {
         this.date = typeof date === 'string' ? new Date(date) : date;
-        this.bmi = Number(bmi);
+        this.bmi = bmi !== null && bmi !== '' && Number.isFinite(Number(bmi)) && Number(bmi) > 0 ? Number(bmi) : null;
         this.weightKg = weightKg !== null ? Number(weightKg) : null;
         this.heightCm = heightCm !== null ? Number(heightCm) : null;
     }
 
     get formattedDate() {
         if (isNaN(this.date.getTime())) {
-            return 'Invalid Date';
+            return '–';
         }
         return this.date.toLocaleDateString('en-US', {
             year: 'numeric',
@@ -32,10 +27,11 @@ class BmiTracking {
     }
 
     get formattedBmi() {
-        return this.bmi.toFixed(1);
+        return this.bmi === null ? '–' : this.bmi.toFixed(1);
     }
 
     get category() {
+        if (this.bmi === null) return '–';
         if (this.bmi < 18.5) return 'Underweight';
         if (this.bmi < 25.0) return 'Normal';
         if (this.bmi < 30.0) return 'Overweight';
@@ -43,6 +39,7 @@ class BmiTracking {
     }
 
     get categoryCssClass() {
+        if (this.bmi === null) return '';
         if (this.bmi < 18.5) return 'badge-underweight';
         if (this.bmi < 25.0) return 'badge-normal';
         if (this.bmi < 30.0) return 'badge-overweight';
@@ -50,34 +47,34 @@ class BmiTracking {
     }
 }
 
-/**
- * Stub service providing mock tracking data for the dashboard.
- */
-class BmiTrackingStubService {
-    /**
-     * Returns recent BMI tracking records.
-     * @returns {BmiTracking[]}
-     */
-    static getRecentTrackings() {
-        return [
-            new BmiTracking('2026-10-10', 25.4, 81.5, 179),
-            new BmiTracking('2026-10-14', 25.1, 80.4, 179),
-            new BmiTracking('2026-10-18', 24.7, 79.2, 179),
-            new BmiTracking('2026-10-22', 24.3, 77.9, 179),
-            new BmiTracking('2026-10-26', 23.8, 76.3, 179)
-        ];
-    }
+/** Load the same entries used by the table, sorted oldest first. */
+function toTrackings(entries) {
+    return entries.map(entry => new BmiTracking(entry.createdAt, entry.bmi, entry.weightKg, entry.heightCm))
+        .filter(entry => Number.isFinite(entry.date.getTime()))
+        .sort((a, b) => a.date - b.date);
 }
 
-/**
- * Initializes and renders the dashboard with tracking data.
- */
-function initDashboard() {
-    const trackings = BmiTrackingStubService.getRecentTrackings();
-
-    renderOverviewStats(trackings);
-    renderTrackingsTable(trackings);
-    renderChart(trackings);
+let dashboardRequest = 0;
+async function initDashboard() {
+    const root = document.querySelector('.dashboard-wrapper');
+    if (!root) return;
+    const request = ++dashboardRequest;
+    const status = root.querySelector('#dashboard-status');
+    status.textContent = 'Daten werden geladen …';
+    try {
+        const trackings = toTrackings(await BmiStorage.getEntries());
+        if (!root.isConnected || request !== dashboardRequest) return;
+        renderOverviewStats(trackings);
+        renderTrackingsTable(trackings);
+        renderChart(trackings);
+        status.textContent = trackings.length ? '' : 'Noch keine Einträge vorhanden. Speichere zuerst deine Größe in den Einstellungen und ein Gewicht unter forms.';
+    } catch (error) {
+        if (!root.isConnected || request !== dashboardRequest) return;
+        renderOverviewStats([]);
+        renderTrackingsTable([]);
+        renderChart([]);
+        status.textContent = `Daten konnten nicht geladen werden: ${error.message}`;
+    }
 }
 
 /**
@@ -85,7 +82,14 @@ function initDashboard() {
  * @param {BmiTracking[]} trackings
  */
 function renderOverviewStats(trackings) {
-    if (!trackings || trackings.length === 0) return;
+    for (const id of ['latest-bmi', 'latest-date', 'bmi-trend', 'bmi-change']) {
+        document.getElementById(id).textContent = '–';
+    }
+    const category = document.getElementById('latest-category');
+    category.textContent = '–';
+    category.className = 'stat-subtext';
+    document.getElementById('tracking-count').textContent = `${trackings.length} trackings recorded`;
+    if (trackings.length === 0) return;
 
     const latest = trackings[trackings.length - 1];
     const previous = trackings.length > 1 ? trackings[trackings.length - 2] : null;
@@ -105,7 +109,7 @@ function renderOverviewStats(trackings) {
     if (latestDateEl) latestDateEl.textContent = latest.formattedDate;
     if (trackingCountEl) trackingCountEl.textContent = `${trackings.length} trackings recorded`;
 
-    if (previous && bmiTrendEl && bmiChangeEl) {
+    if (previous && latest.bmi !== null && previous.bmi !== null && bmiTrendEl && bmiChangeEl) {
         const diff = latest.bmi - previous.bmi;
         const sign = diff > 0 ? '+' : '';
         bmiTrendEl.textContent = diff < 0 ? 'Decreasing' : diff > 0 ? 'Increasing' : 'Stable';
@@ -162,6 +166,9 @@ function renderChart(trackings) {
     const canvas = document.getElementById('myChart');
     if (!canvas || typeof Chart === 'undefined') return;
 
+    Chart.getChart(canvas)?.destroy();
+    const validBmis = trackings.filter(t => t.bmi !== null).map(t => t.bmi);
+    if (!validBmis.length) return;
     const labels = trackings.map((t) => t.formattedDate);
     const bmiValues = trackings.map((t) => t.bmi);
 
@@ -191,8 +198,8 @@ function renderChart(trackings) {
             maintainAspectRatio: false,
             scales: {
                 y: {
-                    min: Math.floor(Math.min(...bmiValues) - 2),
-                    max: Math.ceil(Math.max(...bmiValues) + 2),
+                    min: Math.floor(Math.min(...validBmis) - 2),
+                    max: Math.ceil(Math.max(...validBmis) + 2),
                     ticks: {
                         stepSize: 1
                     },
@@ -227,12 +234,20 @@ function renderChart(trackings) {
 
 // Initialize on DOM load
 if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', initDashboard);
+    document.addEventListener('DOMContentLoaded', initDashboard, { once: true });
 } else {
     initDashboard();
 }
 
+// Refresh when another page/tab updates local storage, without accumulating listeners.
+window.bmiDashboardEvents?.abort();
+window.bmiDashboardEvents = new AbortController();
+const dashboardRoot = document.querySelector('.dashboard-wrapper');
+window.addEventListener('storage', () => {
+    if (dashboardRoot?.isConnected) initDashboard();
+}, { signal: window.bmiDashboardEvents.signal });
+
 // Export for module/test environments if supported
 if (typeof module !== 'undefined' && module.exports) {
-    module.exports = { BmiTracking, BmiTrackingStubService, initDashboard };
+    module.exports = { BmiTracking, toTrackings, initDashboard };
 }

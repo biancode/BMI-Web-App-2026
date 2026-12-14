@@ -13,6 +13,8 @@
             <p class="subtitle">Overview of your recent BMI trackings</p>
         </header>
 
+        <p id="dashboard-status" role="status" aria-live="polite"></p>
+
         <!-- Stats Overview -->
         <section class="stats-grid">
             <div class="stat-card">
@@ -54,7 +56,7 @@
                         </tr>
                     </thead>
                     <tbody id="recent-trackings-body">
-                        <!-- Populated by dashboard.js using BmiTracking stub data -->
+                        <!-- Gespeicherte Einträge aus der gemeinsamen Datenquelle -->
                     </tbody>
                 </table>
             </div>
@@ -62,7 +64,9 @@
     </div>
 
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-    <script src="dashboard.js"></script>
+    <script src="../shared/app-settings.js"></script>
+    <script src="../shared/storage.js"></script>
+    <script src="dashboard.js?v=stored-data"></script>
 </body>
 </html>
 
