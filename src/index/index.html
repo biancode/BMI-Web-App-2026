@@ -123,10 +123,10 @@
 
                 // Load and execute scripts in order
                 for (const script of scripts) {
-                    // ES-Module (z. B. /@vite/client im Dev-Server) laufen nicht über new Function
-                    if (script.type === "module") continue;
+                    if (script.getAttribute("type") === "module") continue;
                     const src = script.getAttribute("src");
                     if (src) {
+                        if (src.includes("@vite")) continue;
                         const scriptUrl = new URL(src, new URL(url, window.location.href)).href;
                         // Vite injiziert seinen Modul-Client auch in nachgeladene HTML-Seiten.
                         // Er läuft bereits im Hauptdokument und darf nicht erneut ausgewertet werden.

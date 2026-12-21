@@ -35,6 +35,8 @@ Erzeugt `public/css/styles.min.css`. Entwicklung und Build verwenden denselben
 CSS-Pfad. Vor dem Veröffentlichen ausführen und die Ordner `src` und `public`
 mit ihrer Verzeichnisstruktur bereitstellen. Die Startseite ist `src/index/index.html`.
 
+Für den vollständigen Gulp-Build- und Entwicklungs-Workflow (`npm run build:dist`, `npm run dev:gulp`, `npm run clean`) siehe [GULP.md](GULP.md).
+
 
 
 # Projektstruktur
