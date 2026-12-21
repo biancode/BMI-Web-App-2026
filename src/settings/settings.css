@@ -192,6 +192,45 @@ body {
   outline-offset: 2px;
 }
 
+/* --- Buttons nebeneinander ----------------------------------------- */
+
+.button-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+/* KI-Zugang über die ganze Gruppe, Eingaben nicht endlos breit */
+#ai-key-form .settings-group {
+  grid-template-columns: 1fr;
+}
+
+#ai-key-form .field__input {
+  max-width: 520px;
+}
+
+.privacy-note {
+  margin: 0;
+  padding: 12px 14px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  background: var(--color-bg);
+  color: var(--color-text);
+  font-size: 0.9rem;
+  line-height: 1.45;
+}
+
+.button--secondary {
+  border-color: var(--color-border);
+  background: transparent;
+  color: var(--color-text);
+}
+
+.button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
 /* --- Modus-Auswahl ---------------------------------------------------- */
 
 /* Fünf Farbschemata brauchen die volle Breite der Gruppe */

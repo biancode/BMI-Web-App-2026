@@ -1,6 +1,9 @@
+<!DOCTYPE html>
+<html lang="de">
 <head>
     <meta charset="UTF-8">
-    <title>Meine Website</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>KI-Assistent – BMI Tracker</title>
     <link rel="stylesheet" href="ai.css">
 </head>
 <body>
@@ -13,26 +16,30 @@
                 Online
             </span>
         </div>
+        <button type="button" id="newChatBtn">Neuer Chat</button>
     </div>
 
     <div class="chat-messages" id="chatMessages">
-        <div class="message bot">
-            Hallo! Wie kann ich dir helfen?
+        <div class="welcome">
+            <p>Hallo! Wie kann ich dir helfen?</p>
+            <p class="privacy-note">Der Chat sendet personenbezogene App-Daten an die KI aus den Einstellungen. Nur DSGVO-konforme Dienste verwenden. Zum lokalen Testen eignet sich LM Studio.</p>
         </div>
     </div>
 
     <form class="chat-input-area" id="chatForm">
-        <input
-            type="text"
+        <textarea
             id="chatInput"
+            rows="1"
             placeholder="Nachricht schreiben..."
-            autocomplete="off"
-        />
+        ></textarea>
 
         <button type="submit" id="sendBtn">
             Senden
         </button>
     </form>
 </div>
+    <script src="../shared/app-settings.js"></script>
+    <script src="../shared/storage.js"></script>
     <script src="./ai.js"></script>
 </body>
+</html>

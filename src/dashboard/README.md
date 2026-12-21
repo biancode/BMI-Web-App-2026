@@ -43,7 +43,7 @@ src/dashboard/
 ## Integration in die Hauptanwendung
 
 Das Dashboard ist in das Anwendungsgerüst unter `src/index/index.html` integriert:
-- Beim ersten Laden der Seite oder beim Klick auf den Navigationspunkt „Übersicht“ ruft `src/index/index.html` dynamisch `src/dashboard/dashboard.html` ab und fügt das Markup in `<div id="custom-body">` ein.
+- Beim ersten Laden der Seite oder beim Klick auf den Navigationspunkt „Dashboard“ ruft `src/index/index.html` dynamisch `src/dashboard/dashboard.html` ab und fügt das Markup in `<div id="custom-body">` ein.
 - Stylesheets (`dashboard.css`) und Skripte (`dashboard.js`, Chart.js CDN) werden dynamisch im Hauptcontainer geparst und ausgeführt.
 
 ---
@@ -63,7 +63,7 @@ npm ci
 Starte den Vite-Entwicklungsserver und den Tailwind-Watcher parallel:
 
 ```sh
-npm run dev
+npm start
 ```
 
 - **Hauptanwendung**: Rufe [http://localhost:5173/src/index/index.html](http://localhost:5173/src/index/index.html) auf, um das Dashboard eingebettet in der Hauptanwendung zu sehen.

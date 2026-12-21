@@ -26,12 +26,15 @@ services:
   db:
     image: postgres:16
     restart: unless-stopped
+    ports:
+      - "127.0.0.1:${BMI_DB_PORT:-5432}:5432"
     environment:
       POSTGRES_DB: bmi_app
       POSTGRES_USER: bmi_user
       POSTGRES_PASSWORD: ${BMI_DB_PASSWORD:-bmi_password}
     volumes:
       - bmi_data:/var/lib/postgresql/data
+      - ./docker/init.sql:/docker-entrypoint-initdb.d/01-init.sql:ro
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U bmi_user -d bmi_app"]
       interval: 5s

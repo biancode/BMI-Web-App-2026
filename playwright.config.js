@@ -18,7 +18,7 @@ export default defineConfig({
     },
   ],
   webServer: {
-    command: 'npx vite --port 5173',
+    command: 'npm run build && npx vite --host localhost --port 5173 --strictPort',
     url: 'http://localhost:5173/src/index/index.html',
     reuseExistingServer: !process.env.CI,
     timeout: 120 * 1000,

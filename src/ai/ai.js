@@ -1,15 +1,18 @@
-
-
-
-//javascript
 // =====================================
-// OPENROUTER KONFIGURATION
+// KI-KONFIGURATION AUS DEN EINSTELLUNGEN
 // =====================================
-//
-const API_URL = "https://openrouter.ai/api/v1/responses";
 
-const API_KEY = "";
-const MODEL = "openai/gpt-4o-mini";
+function chatCompletionsUrl(baseUrl) {
+    const normalized = String(baseUrl || "").replace(/\/+$/, "");
+    return normalized.endsWith("/chat/completions") ? normalized : `${normalized}/chat/completions`;
+}
+
+async function getAiConfig() {
+    if (!window.BmiStorage?.getAiConfig) {
+        return { provider: "openrouter", baseUrl: "https://openrouter.ai/api/v1", model: "openai/gpt-4o-mini", apiKey: "" };
+    }
+    return BmiStorage.getAiConfig();
+}
 
 
 // =====================================
@@ -69,31 +72,80 @@ function addMessage(text, type) {
 // OPENROUTER API AUFRUF
 // =====================================
 
-async function askAI(messages) {
 
-    const response = await fetch(API_URL, {
+
+
+async function getAllAppData() {
+    if (!window.BmiStorage) return "{}";
+    const settings = await BmiStorage.getSettings();
+    const entries = await BmiStorage.getEntries();
+    return JSON.stringify({
+        settings: {
+            username: settings.username || "",
+            height: settings.height || "",
+            wishBmi: settings.wishBmi || "",
+            age: settings.age || "",
+            gender: settings.gender || ""
+        },
+        entries: entries.map((entry) => ({
+            createdAt: entry.createdAt,
+            weightKg: entry.weightKg,
+            heightCm: entry.heightCm,
+            bmi: entry.bmi,
+            category: entry.category
+        }))
+    });
+}
+
+
+function isLocalAiUrl(baseUrl) {
+    try {
+        const url = new URL(baseUrl);
+        return url.protocol === "http:" && ["localhost", "127.0.0.1"].includes(url.hostname);
+    } catch (error) {
+        return false;
+    }
+}
+
+function describeAiError(error) {
+    const message = String(error?.message || error || "");
+    if (message === "Failed to fetch" || error?.name === "TypeError") {
+        return "Die KI ist nicht erreichbar. Bei LM Studio den lokalen Server starten, CORS einschalten und die Basis-URL prüfen.";
+    }
+    return message;
+}
+
+async function askAI(messages) {
+    const config = await getAiConfig();
+    const headers = { "Content-Type": "application/json" };
+    if (config.apiKey) {
+        headers.Authorization = `Bearer ${config.apiKey}`;
+    } else if (isLocalAiUrl(config.baseUrl)) {
+        headers.Authorization = "Bearer lm-studio";
+    }
+
+    const response = await fetch(chatCompletionsUrl(config.baseUrl), {
 
         method: "POST",
 
-        headers: {
-            "Authorization": `Bearer ${API_KEY}`,
-            "Content-Type": "application/json"
-        },
+        headers,
 
         body: JSON.stringify({
 
-            model: MODEL,
+            model: config.model,
 
             messages: [
-                {
-                    role: "system",
-                    content: "Du bist ein freundlicher und hilfreicher KI-Assistent. Antworte auf Deutsch."
-                },
+            {
+                role: "system",
+                content: `Du bist ein freundlicher Assistent in einer BMI-Tracker-App. Antworte auf Deutsch.
+            Nutze für Fragen zu den Einträgen nur die folgenden Daten und erfinde keine Werte.
+            Daten: ${await getAllAppData()}`
+            },
                 ...messages
             ],
 
             temperature: 0.7,
-            max_tokens: 2048
+            max_tokens: 4096
 
         })
 
@@ -103,17 +155,20 @@ async function askAI(messages) {
 
     if (!response.ok) {
 
+        const apiMessage = data.error?.message || `KI-Fehler: ${response.status}`;
         throw new Error(
-            data.error?.message ||
-            `OpenRouter Fehler: ${response.status}`
+            response.status === 401
+                ? `${apiMessage} Token oder API-Key in den Einstellungen prüfen.`
+                : apiMessage
         );
 
     }
 
-    const answer = data.choices?.[0]?.message?.content;
+    const message = data.choices?.[0]?.message || {};
+    const answer = String(message.content || "").trim();
 
     if (!answer) {
-        throw new Error("Die KI hat keine Antwort zurückgegeben.");
+        throw new Error("Die KI hat keine Antwort zurückgegeben. Bei lokalen Reasoning-Modellen ein Chat-Modell ohne Thinking wählen oder das Token-Limit erhöhen.");
     }
 
     return answer;
@@ -134,8 +189,13 @@ chatForm.addEventListener("submit", async (event) => {
         return;
     }
 
-    if (API_KEY === "sk-or-v1-DEIN_API_KEY") {
-        addMessage("Bitte trage zuerst deinen echten OpenRouter API-Key in script.js ein.", "bot");
+    const currentConfig = await getAiConfig();
+    if (!currentConfig.baseUrl || !currentConfig.model) {
+        addMessage("Kein KI-Zugang hinterlegt. Bitte unter Einstellungen → KI-Assistent Anbieter, URL und Modell speichern.", "bot");
+        return;
+    }
+    if (!currentConfig.apiKey && !isLocalAiUrl(currentConfig.baseUrl)) {
+        addMessage("Kein API-Key hinterlegt. Bitte unter Einstellungen → KI-Assistent den Zugang speichern.", "bot");
         return;
     }
 
@@ -171,7 +231,6 @@ chatForm.addEventListener("submit", async (event) => {
 
     try {
 
-        // Anfrage an OpenRouter
         const answer = await askAI(conversation);
 
         // KI-Antwort speichern
@@ -187,19 +246,19 @@ chatForm.addEventListener("submit", async (event) => {
         addMessage(answer, "bot");
 
         if (connectionStatus) {
-            connectionStatus.textContent = "● OpenRouter verbunden";
+            connectionStatus.textContent = "● KI verbunden";
             connectionStatus.style.color = "#4ade80";
         }
 
     } catch (error) {
 
-        console.error("OpenRouter Fehler:", error);
+        console.error("KI-Fehler:", error);
 
         loadingMessage.remove();
 
         // Fehler im Chat anzeigen
         addMessage(
-            "Fehler: " + error.message,
+            "Fehler: " + describeAiError(error),
             "bot"
         );
 
@@ -234,6 +293,7 @@ function clearChat() {
             <div class="welcome-icon">🤖</div>
             <h1>Wie kann ich dir helfen?</h1>
             <p>Stelle mir eine Frage und ich helfe dir weiter.</p>
+            <p class="privacy-note">Der Chat sendet personenbezogene App-Daten an die KI aus den Einstellungen. Nur DSGVO-konforme Dienste verwenden. Zum lokalen Testen eignet sich LM Studio.</p>
         </div>
     `;
 
@@ -288,7 +348,6 @@ chatInput.addEventListener("keydown", (event) => {
 // =====================================
 
 console.log("KI-Chatbot wurde gestartet.");
-console.log("OpenRouter Modell:", MODEL);
 
 if (connectionStatus) {
     connectionStatus.textContent = "● Bereit";

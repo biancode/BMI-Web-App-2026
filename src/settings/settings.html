@@ -161,6 +161,88 @@
           <p class="settings-status" id="password-status" role="status" aria-live="polite"></p>
 
         </form>
+
+        <form class="settings-form" id="ai-key-form" novalidate>
+          <section class="settings-group">
+            <h2 class="settings-group__title">KI-Assistent</h2>
+
+            <p class="privacy-note" role="note">
+              Der KI-Chat sendet personenbezogene Daten wie Name, Größe, Gewicht, Alter und BMI an den gewählten Dienst.
+              Nur Anbieter verwenden, die DSGVO-konform arbeiten. Zum lokalen Testen eignet sich LM Studio auf diesem Rechner.
+              Anleitung im Repo: <code>docs/ki-openai-kompatibel.md</code>.
+            </p>
+
+            <div class="field">
+              <label class="field__label" for="ai-provider">Anbieter</label>
+              <select class="field__input" id="ai-provider" name="aiProvider">
+                <option value="openrouter">OpenRouter</option>
+                <option value="openai">OpenAI</option>
+                <option value="lmstudio">LM Studio (lokal)</option>
+                <option value="custom">OpenAI-kompatibel</option>
+              </select>
+              <p class="field__hint">Jeder Anbieter mit Chat-Completions-API unter <code>/v1/chat/completions</code>. OpenAI direkt im Browser kann an CORS scheitern. Für LM Studio CORS einschalten.</p>
+            </div>
+
+            <div class="field">
+              <label class="field__label" for="ai-base-url">API-Basis-URL</label>
+              <input
+                class="field__input"
+                type="url"
+                id="ai-base-url"
+                name="aiBaseUrl"
+                autocomplete="off"
+                spellcheck="false"
+                placeholder="https://openrouter.ai/api/v1"
+              />
+              <p class="field__error" id="ai-base-url-error" aria-live="polite"></p>
+            </div>
+
+            <div class="field">
+              <label class="field__label" for="ai-model">Modell</label>
+              <input
+                class="field__input"
+                type="text"
+                id="ai-model"
+                name="aiModel"
+                autocomplete="off"
+                spellcheck="false"
+                placeholder="openai/gpt-4o-mini"
+              />
+              <p class="field__error" id="ai-model-error" aria-live="polite"></p>
+            </div>
+
+            <div class="field">
+              <label class="field__label" for="ai-api-key">API-Key</label>
+              <input
+                class="field__input"
+                type="password"
+                id="ai-api-key"
+                name="aiApiKey"
+                autocomplete="off"
+                spellcheck="false"
+                placeholder="Key oder LM-Studio-Token, nicht in den Code"
+              />
+              <p class="field__hint">Bei Cloud-Anbietern Pflicht. Bei lokalem LM Studio den Token eintragen, falls Authentifizierung aktiv ist; sonst <code>lm-studio</code>.</p>
+              <p class="field__hint" id="ai-api-key-saved">Kein API-Key gespeichert.</p>
+              <p class="field__error" id="ai-api-key-error" aria-live="polite"></p>
+            </div>
+
+            <div class="field">
+              <label class="checkbox">
+                <input class="checkbox__input" type="checkbox" id="ai-api-key-show" />
+                <span>API-Key anzeigen</span>
+              </label>
+              <p class="field__hint">Der Key bleibt verschlüsselt im Browser und wird nicht an die App-Datenbank gesendet. Ein leeres Key-Feld behält den gespeicherten Key.</p>
+            </div>
+          </section>
+
+          <div class="button-row">
+            <button class="button" type="submit">KI-Zugang speichern</button>
+            <button class="button button--secondary" type="button" id="ai-api-key-delete">API-Key löschen</button>
+          </div>
+
+          <p class="settings-status" id="ai-key-status" role="status" aria-live="polite"></p>
+        </form>
       </div>
     </main>
 

@@ -7,7 +7,7 @@
 ## Verwendung
 
 1. Profil und Größe unter **Einstellungen** speichern.
-2. Gewicht unter **forms** eingeben und speichern.
+2. Gewicht unter **Forms** eingeben und speichern.
 3. Eintrag unter **Tabelle** ansehen.
 
 Der BMI wird aus Gewicht und Größe berechnet. Ohne Größe bleibt er leer (`–`).

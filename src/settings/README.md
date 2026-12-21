@@ -1,8 +1,16 @@
-# Readme Settings
+# Einstellungen
 
-Auf der Einstellungsseite werden Konto, persönliche Angaben und Darstellung angepasst und das Passwort geändert. Die Daten werden über die API (Node-RED hinter nginx unter `/api/`) gespeichert, damit sie geräteübergreifend verfügbar sind.
+Auf der Einstellungsseite werden Konto, persönliche Angaben, Darstellung,
+Passwort und der KI-Zugang angepasst.
 
-![Einstellungsseite](screenshot.png)
+Die Speicherung folgt `storageMode` in `src/shared/app-settings.js`:
+
+- `"local"`: Profil im Browser-`localStorage`
+- `"db"`: Profil über die API unter `/api/settings`
+
+Der KI-Zugang bleibt immer nur im Browser, auch im Datenbankmodus.
+Anbieter, URL und Modell liegen unter `bmi-tracker:ai-config`, der Key
+verschlüsselt unter `bmi-tracker:ai-secret`.
 
 ## Felder
 
@@ -17,25 +25,40 @@ Auf der Einstellungsseite werden Konto, persönliche Angaben und Darstellung ang
 - Geschlecht (Keine Angabe / Weiblich / Männlich / Divers)
 
 ### Darstellung
-- Light / Dark Mode, wirkt sofort, auch ohne Speichern
+- Hell, Dunkel, KI Hell, KI Dunkel, Weihnachten
+- Das gewählte Schema gilt für die gesamte App
 
 ### Passwort ändern
 - Aktuelles Passwort, neues Passwort (mindestens 8 Zeichen), Wiederholung
 - Option „Passwörter anzeigen“
+- Im lokalen Modus nicht verfügbar
 
-Alle Felder dürfen leer bleiben. Gefüllte Felder werden vor dem Speichern geprüft, Fehler erscheinen direkt unter dem Feld.
+### KI-Assistent
+- Anbieter: OpenRouter, OpenAI, LM Studio (lokal), OpenAI-kompatibel
+- API-Basis-URL, Modell, API-Key bzw. Token
+- Speichern und Key löschen
+- Anzeige nur maskiert, z. B. Anfang und Ende des Keys
+- Hinweis: Der Chat sendet personenbezogene Daten. Nur DSGVO-konforme KI nutzen.
+
+Einrichtung und LM-Studio-Test:
+[docs/ki-openai-kompatibel.md](../../docs/ki-openai-kompatibel.md).
+
+Alle Profilfelder dürfen leer bleiben. Gefüllte Felder werden vor dem Speichern
+geprüft, Fehler erscheinen direkt unter dem Feld. Für die BMI-Berechnung muss
+die Größe gespeichert sein.
 
 ## API
 
-| Methode | Pfad        | Zweck                         |
-| ------- | ----------- | ----------------------------- |
-| GET     | `/settings` | Einstellungen laden           |
-| PUT     | `/settings` | Einstellungen speichern       |
-| POST    | `/password` | Passwort ändern (`currentPassword`, `newPassword`) |
+| Methode | Pfad | Zweck |
+| --- | --- | --- |
+| GET | `/settings` | Einstellungen laden |
+| PUT | `/settings` | Einstellungen speichern |
+| POST | `/password` | Passwort ändern (`currentPassword`, `newPassword`) |
 
+Die aktuelle Backend-API hat noch keine Benutzeranmeldung. `/password` antwortet
+deshalb mit `501`.
 
-Unbekannte Felder vom Server werden ignoriert, ungültige Werte für `theme` und `gender` auf den Standard zurückgesetzt. Antwortet `/password` mit 401 oder 403, gilt das aktuelle Passwort als falsch.
+## Sicherheit
 
-## Wurde umgestellt auf den Localstorage
-
-Es wernde alle Daten im LocalStorage gespeichert später dann in der API und DB
+Den API-Key nicht in `src/ai/ai.js` oder anderen Quellcodedateien eintragen.
+Siehe [src/ai/README.md](../ai/README.md) und [CONTRIBUTING.md](../../CONTRIBUTING.md).

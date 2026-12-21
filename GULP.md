@@ -129,14 +129,10 @@ dist/
 ├── ai/
 ├── assets/
 ├── css/
-│   ├── styles.min.css
-│   └── styles.min.css.map
 ├── dashboard/
 ├── forms/
 ├── index/
-│   ├── index.html
-│   ├── index.js
-│   └── index.js.map
+│   └── index.html
 ├── public/
 │   ├── assets/
 │   └── css/
@@ -145,6 +141,15 @@ dist/
 ├── tabels/
 └── index.html
 ```
+
+Lokal prüfen:
+
+```sh
+npm run serve:dist
+```
+
+Danach http://localhost:4173/index/index.html öffnen. Die relativen Pfade der
+App erwarten diese Einstiegsseite, nicht `dist/index.html`.
 
 ---
 

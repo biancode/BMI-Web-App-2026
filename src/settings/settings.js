@@ -290,8 +290,155 @@ function initSettings() {
   });
 }
 
-if (document.readyState === "loading") {
-  document.addEventListener("DOMContentLoaded", initSettings);
-} else {
+/* --- KI-Assistent: OpenAI-kompatibler Zugang --------------------------- */
+
+const AI_PROVIDER_DEFAULTS = {
+  openrouter: { baseUrl: "https://openrouter.ai/api/v1", model: "openai/gpt-4o-mini" },
+  openai: { baseUrl: "https://api.openai.com/v1", model: "gpt-4o-mini" },
+  lmstudio: { baseUrl: "http://127.0.0.1:1234/v1", model: "" },
+  custom: { baseUrl: "", model: "" },
+};
+
+/* Nur Anfang und Ende zeigen, damit der Key nicht offen auf dem Bildschirm steht */
+function maskApiKey(apiKey) {
+  return apiKey.length > 12 ? `${apiKey.slice(0, 8)}…${apiKey.slice(-4)}` : "••••";
+}
+
+function isAllowedAiUrl(value) {
+  try {
+    const url = new URL(value);
+    if (url.protocol === "https:") return true;
+    return url.protocol === "http:" && ["localhost", "127.0.0.1"].includes(url.hostname);
+  } catch (error) {
+    return false;
+  }
+}
+
+function isLocalAiUrl(value) {
+  try {
+    const url = new URL(value);
+    return url.protocol === "http:" && ["localhost", "127.0.0.1"].includes(url.hostname);
+  } catch (error) {
+    return false;
+  }
+}
+
+function initAiKey() {
+  const form = document.getElementById("ai-key-form");
+  if (!form) return;
+  const providerInput = document.getElementById("ai-provider");
+  const baseUrlInput = document.getElementById("ai-base-url");
+  const modelInput = document.getElementById("ai-model");
+  const input = document.getElementById("ai-api-key");
+  const showKey = document.getElementById("ai-api-key-show");
+  const saved = document.getElementById("ai-api-key-saved");
+  const deleteButton = document.getElementById("ai-api-key-delete");
+  const status = document.getElementById("ai-key-status");
+
+  async function render() {
+    const config = await BmiStorage.getAiConfig();
+    providerInput.value = config.provider;
+    baseUrlInput.value = config.baseUrl;
+    modelInput.value = config.model;
+    saved.textContent = config.hasApiKey
+      ? `Gespeichert: ${maskApiKey(config.apiKey || "********")}`
+      : "Kein API-Key gespeichert.";
+    deleteButton.disabled = !config.hasApiKey;
+    modelInput.placeholder = config.provider === "lmstudio"
+      ? "Modell-ID aus LM Studio, z. B. liquid/lfm2.5-1.2b"
+      : "openai/gpt-4o-mini";
+    baseUrlInput.placeholder = config.provider === "lmstudio"
+      ? "http://127.0.0.1:1234/v1"
+      : "https://openrouter.ai/api/v1";
+  }
+
+  providerInput.addEventListener("change", () => {
+    const defaults = AI_PROVIDER_DEFAULTS[providerInput.value] || AI_PROVIDER_DEFAULTS.custom;
+    if (providerInput.value !== "custom") {
+      baseUrlInput.value = defaults.baseUrl;
+      modelInput.value = defaults.model;
+    }
+    modelInput.placeholder = providerInput.value === "lmstudio"
+      ? "Modell-ID aus LM Studio, z. B. liquid/lfm2.5-1.2b"
+      : "openai/gpt-4o-mini";
+    baseUrlInput.placeholder = providerInput.value === "lmstudio"
+      ? "http://127.0.0.1:1234/v1"
+      : "https://openrouter.ai/api/v1";
+  });
+
+  showKey.addEventListener("change", () => {
+    input.type = showKey.checked ? "text" : "password";
+  });
+
+  form.addEventListener("submit", async (event) => {
+    event.preventDefault();
+    const apiKey = input.value.trim();
+    const baseUrl = baseUrlInput.value.trim();
+    const model = modelInput.value.trim();
+    clearErrors(["ai-api-key", "ai-base-url", "ai-model"]);
+
+    const current = await BmiStorage.getAiConfig();
+    let invalid = false;
+
+    if (!baseUrl || !isAllowedAiUrl(baseUrl)) {
+      setError("ai-base-url", "Bitte eine gültige HTTPS-URL oder eine lokale Adresse eingeben.");
+      invalid = true;
+    }
+    if (!model) {
+      setError("ai-model", "Bitte ein Modell eintragen.");
+      invalid = true;
+    }
+    if (!apiKey && !current.hasApiKey && !isLocalAiUrl(baseUrl)) {
+      setError("ai-api-key", "Bitte einen API-Key eingeben.");
+      invalid = true;
+    }
+    if (apiKey && /\s/.test(apiKey)) {
+      setError("ai-api-key", "Der API-Key darf keine Leerzeichen enthalten.");
+      invalid = true;
+    }
+    if (invalid) {
+      showStatus(status, "Bitte die markierten Felder prüfen.", "error");
+      return;
+    }
+
+    try {
+      await BmiStorage.saveAiConfig({
+        provider: providerInput.value,
+        baseUrl,
+        model,
+        apiKey,
+      });
+    } catch (error) {
+      showStatus(status, `Speichern fehlgeschlagen: ${error.message}`, "error");
+      return;
+    }
+    input.value = "";
+    showKey.checked = false;
+    input.type = "password";
+    await render();
+    showStatus(status, "KI-Zugang gespeichert", "success");
+  });
+
+  deleteButton.addEventListener("click", async () => {
+    await BmiStorage.deleteApiKey();
+    input.value = "";
+    setError("ai-api-key", "");
+    await render();
+    showStatus(status, "API-Key gelöscht", "success");
+  });
+
+  render().catch((error) => {
+    showStatus(status, `KI-Zugang konnte nicht geladen werden: ${error.message}`, "error");
+  });
+}
+
+function initSettingsPage() {
   initSettings();
+  initAiKey();
+}
+
+if (document.readyState === "loading") {
+  document.addEventListener("DOMContentLoaded", initSettingsPage, { once: true });
+} else {
+  initSettingsPage();
 }

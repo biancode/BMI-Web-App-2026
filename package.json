@@ -16,6 +16,7 @@
     "vite": "^8.3.2"
   },
   "scripts": {
+    "start": "npm run dev",
     "dev": "npm run build && concurrently --kill-others --names css,web \"npm run dev:css\" \"npm run dev:web\"",
     "dev:css": "tailwindcss -i ./src/input.css -o ./public/css/styles.min.css --minify --watch",
     "dev:web": "vite --host localhost --port 5173 --strictPort --open /src/index/index.html",
@@ -24,6 +25,20 @@
     "build:dist": "gulp build",
     "clean": "gulp clean",
     "release": "gulp build",
-    "test": "playwright test"
+    "preview": "npm run preview:dist",
+    "preview:dist": "npm run build:dist && npm run serve:dist",
+    "serve:dist": "node scripts/serve-dist.mjs",
+    "docker:up": "docker compose up -d --build --wait",
+    "docker:down": "docker compose down",
+    "docker:logs": "docker compose logs -f --tail=100",
+    "docker:reset": "docker compose down -v && docker compose up -d --build --wait",
+    "docker:images:build": "docker build -t ${BMI_IMAGE_PREFIX:-bmi-tracker}-frontend:${BMI_IMAGE_TAG:-latest} . && docker build -t ${BMI_IMAGE_PREFIX:-bmi-tracker}-api:${BMI_IMAGE_TAG:-latest} backend",
+    "docker:images:up": "npm run docker:images:build && docker compose -f docker-compose.images.yml up -d --wait",
+    "docker:images:down": "docker compose -f docker-compose.images.yml down",
+    "test:install": "playwright install chromium",
+    "pretest": "npm run test:install",
+    "test": "playwright test",
+    "test:headed": "npm run test:install && playwright test --headed",
+    "check": "npm run build && npm run build:dist && npm test"
   }
 }

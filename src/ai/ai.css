@@ -1,24 +1,23 @@
 .chat-container {
-    width: 380px;
-    height: 550px;
-
+    width: 100%;
+    max-width: 800px;
+    height: min(750px, 85vh);
+    margin: 0 auto;
     display: flex;
     flex-direction: column;
-
     background: #ffffff;
     border: 1px solid #e5e7eb;
     border-radius: 18px;
-
     overflow: hidden;
-
     box-shadow: 0 10px 35px rgba(0, 0, 0, 0.12);
-
     font-family: Arial, sans-serif;
 }
 
 /* Header */
-
 .chat-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
     padding: 18px 20px;
     background: #111827;
     color: white;
@@ -32,110 +31,118 @@
 .status {
     font-size: 13px;
     color: #d1d5db;
-
-    display: flex;
-    align-items: center;
-    gap: 7px;
 }
 
-.status-dot {
-    width: 8px;
-    height: 8px;
-
-    background: #22c55e;
-    border-radius: 50%;
-}
-
-/* Nachrichtenbereich */
-
-.chat-messages {
-    flex: 1;
-
-    padding: 20px;
-
-    overflow-y: auto;
-
-    display: flex;
-    flex-direction: column;
-    gap: 12px;
-
-    background: #f9fafb;
+#newChatBtn {
+    padding: 7px 12px;
+    border: 1px solid #4b5563;
+    border-radius: 8px;
+    background: transparent;
+    color: white;
+    cursor: pointer;
 }
 
 /* Nachrichten */
+.chat-messages {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    padding: 20px;
+    overflow-y: auto;
+    background: #f9fafb;
+}
+
+.welcome {
+    text-align: center;
+    color: #6b7280;
+}
+
+.welcome .privacy-note {
+    max-width: 36rem;
+    margin: 12px auto 0;
+    font-size: 13px;
+    line-height: 1.45;
+}
 
 .message {
+    display: flex;
+    gap: 8px;
     max-width: 80%;
-
     padding: 11px 14px;
-
     border-radius: 14px;
-
-    font-size: 14px;
+    font-size: 15px;
     line-height: 1.5;
 }
 
 .message.bot {
     align-self: flex-start;
-
     background: white;
     color: #1f2937;
-
     border: 1px solid #e5e7eb;
 }
 
 .message.user {
     align-self: flex-end;
-
     background: #111827;
     color: white;
 }
 
-/* Eingabebereich */
+.content {
+    min-width: 0;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
 
+/* Eingabebereich */
 .chat-input-area {
     display: flex;
+    align-items: flex-end;
     gap: 10px;
-
-    padding: 14px;
-
+    padding: 16px;
     background: white;
     border-top: 1px solid #e5e7eb;
 }
 
-.chat-input-area input {
+.chat-input-area textarea {
     flex: 1;
-
     min-width: 0;
-
-    padding: 11px 13px;
-
+    min-height: 48px;
+    max-height: 180px;
+    box-sizing: border-box;
+    resize: none;
+    padding: 13px 18px;
     border: 1px solid #d1d5db;
-    border-radius: 10px;
-
+    border-radius: 24px;
+    background: #f9fafb;
     outline: none;
-
-    font-size: 14px;
+    font-family: inherit;
+    font-size: 15px;
+    line-height: 20px;
 }
 
-.chat-input-area input:focus {
-    border-color: #111827;
+.chat-input-area textarea:focus {
+    border-color: #6366f1;
+    background: white;
+    box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.15);
 }
 
-.chat-input-area button {
-    padding: 11px 16px;
-
+#sendBtn {
+    height: 48px;
+    padding: 0 22px;
     border: none;
-    border-radius: 10px;
-
+    border-radius: 24px;
     background: #111827;
     color: white;
-
+    font-size: 15px;
     cursor: pointer;
-
-    font-size: 14px;
 }
 
-.chat-input-area button:hover {
+#sendBtn:hover {
     background: #374151;
+}
+
+#sendBtn:disabled {
+    opacity: 0.5;
+    cursor: wait;
 }
