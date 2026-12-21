@@ -9,6 +9,14 @@
     <title>BMI Calculator</title>
 
     <link rel="stylesheet" href="index.css">
+    <link rel="stylesheet" href="../shared/themes.css">
+    <script>
+        /* Zuletzt gewähltes Farbschema sofort setzen, damit nichts aufblitzt */
+        try {
+            const cachedTheme = localStorage.getItem("bmi-tracker:theme");
+            if (cachedTheme) document.documentElement.setAttribute("data-theme", cachedTheme);
+        } catch (error) { /* kein localStorage verfügbar */ }
+    </script>
 </head>
 
 <body>
@@ -53,7 +61,23 @@
 
     </div>
 
+    <script src="../shared/app-settings.js"></script>
+    <script src="../shared/storage.js"></script>
     <script>
+        const APP_THEMES = ["light", "dark", "ki-light", "ki-dark", "christmas"];
+
+        /* Gespeichertes Farbschema für die ganze App anwenden */
+        (async () => {
+            try {
+                const settings = await BmiStorage.getSettings();
+                const theme = APP_THEMES.includes(settings?.theme) ? settings.theme : "light";
+                document.documentElement.setAttribute("data-theme", theme);
+                localStorage.setItem("bmi-tracker:theme", theme);
+            } catch (error) {
+                console.warn("Farbschema konnte nicht geladen werden:", error);
+            }
+        })();
+
         async function LoadPage(url)
         {
             try
@@ -104,6 +128,9 @@
                     if (src) {
                         if (src.includes("@vite")) continue;
                         const scriptUrl = new URL(src, new URL(url, window.location.href)).href;
+                        // Vite injiziert seinen Modul-Client auch in nachgeladene HTML-Seiten.
+                        // Er läuft bereits im Hauptdokument und darf nicht erneut ausgewertet werden.
+                        if (new URL(scriptUrl).pathname === "/@vite/client") continue;
                         const scriptRes = await fetch(scriptUrl, { cache: "no-store" });
                         if (!scriptRes.ok) throw new Error(`Script konnte nicht geladen werden: ${scriptUrl}`);
                         const scriptContent = await scriptRes.text();

@@ -82,12 +82,22 @@
             <h2 class="settings-group__title">Darstellung</h2>
 
             <div class="field">
-              <div class="theme-options">
+              <span class="field__label" id="theme-label">Farbschema</span>
+              <div class="theme-options" role="radiogroup" aria-labelledby="theme-label">
                 <input class="theme-options__input" type="radio" id="theme-light" name="theme" value="light" />
-                <label class="theme-options__button" for="theme-light">Light</label>
+                <label class="theme-options__button" for="theme-light">Hell</label>
 
                 <input class="theme-options__input" type="radio" id="theme-dark" name="theme" value="dark" />
-                <label class="theme-options__button" for="theme-dark">Dark</label>
+                <label class="theme-options__button" for="theme-dark">Dunkel</label>
+
+                <input class="theme-options__input" type="radio" id="theme-ki-light" name="theme" value="ki-light" />
+                <label class="theme-options__button" for="theme-ki-light">KI Hell</label>
+
+                <input class="theme-options__input" type="radio" id="theme-ki-dark" name="theme" value="ki-dark" />
+                <label class="theme-options__button" for="theme-ki-dark">KI Dunkel</label>
+
+                <input class="theme-options__input" type="radio" id="theme-christmas" name="theme" value="christmas" />
+                <label class="theme-options__button" for="theme-christmas">Weihnachten</label>
               </div>
             </div>
           </section>

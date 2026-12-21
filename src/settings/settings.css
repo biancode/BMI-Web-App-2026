@@ -194,6 +194,11 @@ body {
 
 /* --- Modus-Auswahl ---------------------------------------------------- */
 
+/* Fünf Farbschemata brauchen die volle Breite der Gruppe */
+.field:has(.theme-options) {
+  grid-column: 1 / -1;
+}
+
 .theme-options {
   display: flex;
   flex-wrap: wrap;

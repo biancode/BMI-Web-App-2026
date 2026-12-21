@@ -25,7 +25,7 @@ function validateSettings(data) {
   }
   if (result.username && result.username.length < 3) throw new Error('Benutzername zu kurz.');
   if (result.email && !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(result.email)) throw new Error('Ungültige E-Mail-Adresse.');
-  if (!['','female','male','diverse'].includes(result.gender) || !['light','dark'].includes(result.theme)) throw new Error('Ungültige Einstellung.');
+  if (!['','female','male','diverse'].includes(result.gender) || !['light','dark','ki-light','ki-dark','christmas'].includes(result.theme)) throw new Error('Ungültige Einstellung.');
   return result;
 }
 http.createServer(async (req, res) => {

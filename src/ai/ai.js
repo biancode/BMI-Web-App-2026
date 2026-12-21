@@ -5,7 +5,7 @@
 // =====================================
 // OPENROUTER KONFIGURATION
 // =====================================
-
+//
 const API_URL = "https://openrouter.ai/api/v1/responses";
 
 const API_KEY = "";
