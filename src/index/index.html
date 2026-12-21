@@ -128,6 +128,9 @@
                     const src = script.getAttribute("src");
                     if (src) {
                         const scriptUrl = new URL(src, new URL(url, window.location.href)).href;
+                        // Vite injiziert seinen Modul-Client auch in nachgeladene HTML-Seiten.
+                        // Er läuft bereits im Hauptdokument und darf nicht erneut ausgewertet werden.
+                        if (new URL(scriptUrl).pathname === "/@vite/client") continue;
                         const scriptRes = await fetch(scriptUrl, { cache: "no-store" });
                         if (!scriptRes.ok) throw new Error(`Script konnte nicht geladen werden: ${scriptUrl}`);
                         const scriptContent = await scriptRes.text();
