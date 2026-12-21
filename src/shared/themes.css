@@ -1,0 +1,708 @@
+@import url("https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Instrument+Sans:wght@400;500;600&display=swap");
+
+/*
+  Farbschemata der BMI Web App
+  ----------------------------
+  light      Hell        – die normalen Styles, hier wird nichts überschrieben
+  dark       Dunkel      – normale Styles in dunkel
+  ki-light   KI Hell     – Design aus release/ClaudeCoded (src/shared/theme.css), hell
+  ki-dark    KI Dunkel   – Design aus release/ClaudeCoded, dunkel
+  christmas  Weihnachten
+
+  Gesetzt wird das Schema als data-theme am <html>-Element (index.html, settings.js).
+  Jedes Schema definiert nur Variablen (--th-*); die Regeln weiter unten
+  wenden sie auf die bestehenden Seiten an. Ohne data-theme bzw. bei "light"
+  greift keine Regel, die Seiten sehen dann aus wie bisher.
+*/
+
+/* --- Dunkel ----------------------------------------------------------- */
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+
+  --th-font: Arial, Helvetica, sans-serif;
+  --th-font-mono: ui-monospace, "SF Mono", Menlo, monospace;
+
+  --th-bg: #0b0f17;
+  --th-panel: #111827;
+  --th-surface: #1f2937;
+  --th-surface-2: #273244;
+  --th-input-bg: #0b0f17;
+
+  --th-text: #f3f4f6;
+  --th-text-2: #9ca3af;
+  --th-line: #374151;
+
+  --th-accent: #3b82f6;
+  --th-accent-hover: #2563eb;
+  --th-accent-text: #ffffff;
+  --th-link: #60a5fa;
+  --th-settings-accent: #e5e7eb;
+
+  --th-header-bg: #111827;
+  --th-header-text: #ffffff;
+  --th-sidebar-bg: #0d131f;
+  --th-sidebar-text: #d1d5db;
+  --th-sidebar-hover: #1f2937;
+  --th-sidebar-hover-text: #ffffff;
+  --th-footer-bg: #111827;
+  --th-footer-text: #9ca3af;
+
+  --th-danger: #ff8a80;
+  --th-success: #6ee7a8;
+
+  --th-radius: 8px;
+  --th-radius-card: 12px;
+  --th-radius-panel: 16px;
+  --th-shadow: 0 4px 20px rgba(0, 0, 0, 0.35);
+  --th-card-shadow: none;
+
+  --th-chart-line: #60a5fa;
+  --th-chart-fill: rgba(96, 165, 250, 0.15);
+  --th-chart-grid: rgba(255, 255, 255, 0.08);
+  --th-chart-text: #9ca3af;
+
+  --th-badge-under-bg: rgba(56, 189, 248, 0.15);
+  --th-badge-under: #7dd3fc;
+  --th-badge-normal-bg: rgba(74, 222, 128, 0.15);
+  --th-badge-normal: #86efac;
+  --th-badge-over-bg: rgba(251, 191, 36, 0.15);
+  --th-badge-over: #fcd34d;
+  --th-badge-obese-bg: rgba(248, 113, 113, 0.15);
+  --th-badge-obese: #fca5a5;
+}
+
+/* --- KI Hell (Werte aus release/ClaudeCoded) -------------------------- */
+
+:root[data-theme="ki-light"] {
+  color-scheme: light;
+
+  --th-font: "Instrument Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --th-font-mono: "IBM Plex Mono", ui-monospace, "SF Mono", Menlo, monospace;
+
+  --th-bg: #fafafa;
+  --th-panel: #ffffff;
+  --th-surface: #ffffff;
+  --th-surface-2: #f4f4f5;
+  --th-input-bg: #ffffff;
+
+  --th-text: #171717;
+  --th-text-2: #525252;
+  --th-text-3: #737373;
+  --th-line: rgb(23 23 23 / 0.08);
+  --th-line-strong: rgb(23 23 23 / 0.16);
+  --th-hover: rgb(23 23 23 / 0.05);
+
+  --th-accent: #2f7d6d;
+  --th-accent-hover: #276a5c;
+  --th-accent-soft: rgb(47 125 109 / 0.08);
+  --th-accent-text: #ffffff;
+  --th-link: #2f7d6d;
+  --th-settings-accent: #2f7d6d;
+
+  --th-header-bg: #f4f4f5;
+  --th-header-text: #171717;
+  --th-sidebar-bg: #f4f4f5;
+  --th-sidebar-text: #525252;
+  --th-sidebar-hover: rgb(23 23 23 / 0.05);
+  --th-sidebar-hover-text: #171717;
+  --th-footer-bg: #fafafa;
+  --th-footer-text: #737373;
+
+  --th-danger: #dc2626;
+  --th-success: #16a34a;
+
+  --th-radius: 8px;
+  --th-radius-card: 14px;
+  --th-radius-panel: 14px;
+  --th-shadow: 0 1px 2px rgb(0 0 0 / 0.05);
+  --th-card-shadow: 0 1px 2px rgb(0 0 0 / 0.05);
+
+  --th-chart-line: #2f7d6d;
+  --th-chart-fill: rgb(47 125 109 / 0.08);
+  --th-chart-grid: rgb(23 23 23 / 0.08);
+  --th-chart-text: #737373;
+
+  --th-cat-under: #5b84b1;
+  --th-cat-normal: #2f7d6d;
+  --th-cat-over: #c08a2e;
+  --th-cat-obese: #c4554d;
+}
+
+/* --- KI Dunkel (Werte aus release/ClaudeCoded) ------------------------ */
+
+:root[data-theme="ki-dark"] {
+  color-scheme: dark;
+
+  --th-font: "Instrument Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --th-font-mono: "IBM Plex Mono", ui-monospace, "SF Mono", Menlo, monospace;
+
+  --th-bg: #141415;
+  --th-panel: #19191b;
+  --th-surface: #19191b;
+  --th-surface-2: #232325;
+  --th-input-bg: #141415;
+
+  --th-text: #ededed;
+  --th-text-2: #a1a1a6;
+  --th-text-3: #85858b;
+  --th-line: rgb(237 237 237 / 0.08);
+  --th-line-strong: rgb(237 237 237 / 0.14);
+  --th-hover: rgb(237 237 237 / 0.05);
+
+  --th-accent: #5fb3a1;
+  --th-accent-hover: #74c2b1;
+  --th-accent-soft: rgb(95 179 161 / 0.10);
+  --th-accent-text: #141415;
+  --th-link: #5fb3a1;
+  --th-settings-accent: #ededed;
+
+  --th-header-bg: #0f0f10;
+  --th-header-text: #ededed;
+  --th-sidebar-bg: #0f0f10;
+  --th-sidebar-text: #a1a1a6;
+  --th-sidebar-hover: rgb(237 237 237 / 0.05);
+  --th-sidebar-hover-text: #ededed;
+  --th-footer-bg: #141415;
+  --th-footer-text: #85858b;
+
+  --th-danger: #e5484d;
+  --th-success: #4cc38a;
+
+  --th-radius: 8px;
+  --th-radius-card: 14px;
+  --th-radius-panel: 14px;
+  --th-shadow: none;
+  --th-card-shadow: none;
+
+  --th-chart-line: #5fb3a1;
+  --th-chart-fill: rgb(95 179 161 / 0.10);
+  --th-chart-grid: rgb(237 237 237 / 0.08);
+  --th-chart-text: #85858b;
+
+  --th-cat-under: #7da3cc;
+  --th-cat-normal: #5fb3a1;
+  --th-cat-over: #d6a64e;
+  --th-cat-obese: #e0776f;
+}
+
+/* --- Weihnachten ------------------------------------------------------ */
+
+:root[data-theme="christmas"] {
+  color-scheme: light;
+
+  --th-font: Arial, Helvetica, sans-serif;
+  --th-font-heading: Georgia, "Times New Roman", serif;
+  --th-font-mono: ui-monospace, "SF Mono", Menlo, monospace;
+
+  --th-bg: #f7f1e6;
+  --th-panel: #fffdf8;
+  --th-surface: #ffffff;
+  --th-surface-2: #f3ead8;
+  --th-input-bg: #fffdf8;
+
+  --th-text: #2b1d14;
+  --th-text-2: #6b5444;
+  --th-line: #e6d8bf;
+
+  --th-accent: #b3261e;
+  --th-accent-hover: #8f1d17;
+  --th-accent-text: #ffffff;
+  --th-link: #b3261e;
+  --th-settings-accent: #b3261e;
+  --th-gold: #d4a017;
+
+  --th-header-bg: #14532d;
+  --th-header-text: #fef3c7;
+  --th-sidebar-bg: #0f3d22;
+  --th-sidebar-text: #e7dcc0;
+  --th-sidebar-hover: #1a5c34;
+  --th-sidebar-hover-text: #fcd34d;
+  --th-footer-bg: #14532d;
+  --th-footer-text: #e7dcc0;
+
+  --th-danger: #b3261e;
+  --th-success: #15803d;
+
+  --th-radius: 8px;
+  --th-radius-card: 12px;
+  --th-radius-panel: 16px;
+  --th-shadow: 0 4px 20px rgba(43, 29, 20, 0.08);
+  --th-card-shadow: 0 1px 3px rgba(43, 29, 20, 0.06);
+
+  --th-chart-line: #b3261e;
+  --th-chart-fill: rgba(179, 38, 30, 0.10);
+  --th-chart-grid: rgba(43, 29, 20, 0.08);
+  --th-chart-text: #6b5444;
+}
+
+/* =====================================================================
+   Regeln für alle Schemata außer Hell
+   ===================================================================== */
+
+/* Einstellungsseite: deren eigene Variablen auf das Schema umbiegen */
+html[data-theme]:not([data-theme="light"]) {
+  --color-bg: var(--th-bg);
+  --color-surface: var(--th-surface);
+  --color-text: var(--th-text);
+  --color-muted: var(--th-text-2);
+  --color-border: var(--th-line);
+  --color-hover: var(--th-surface-2);
+  --color-accent: var(--th-settings-accent);
+  --color-danger: var(--th-danger);
+  --color-success: var(--th-success);
+  --radius: var(--th-radius);
+  --radius-card: var(--th-radius-card);
+}
+
+/* --- App-Hülle (index.html) ------------------------------------------- */
+
+html[data-theme]:not([data-theme="light"]),
+html[data-theme]:not([data-theme="light"]) body {
+  background-color: var(--th-bg);
+  color: var(--th-text);
+  font-family: var(--th-font);
+}
+
+html[data-theme]:not([data-theme="light"]) .header {
+  background-color: var(--th-header-bg);
+  color: var(--th-header-text);
+}
+
+html[data-theme]:not([data-theme="light"]) .sidebar {
+  background-color: var(--th-sidebar-bg);
+  color: var(--th-sidebar-text);
+}
+
+html[data-theme]:not([data-theme="light"]) .sidebar a {
+  color: var(--th-sidebar-text);
+  border-radius: var(--th-radius);
+}
+
+html[data-theme]:not([data-theme="light"]) .sidebar a:hover {
+  background-color: var(--th-sidebar-hover);
+  color: var(--th-sidebar-hover-text);
+}
+
+html[data-theme]:not([data-theme="light"]) .body-container {
+  background-color: var(--th-bg);
+}
+
+html[data-theme]:not([data-theme="light"]) custom-body {
+  background-color: var(--th-panel);
+  border-radius: var(--th-radius-panel);
+  box-shadow: var(--th-shadow);
+}
+
+html[data-theme]:not([data-theme="light"]) custom-body p {
+  color: var(--th-text-2);
+}
+
+html[data-theme]:not([data-theme="light"]) .footer {
+  background-color: var(--th-footer-bg);
+  color: var(--th-footer-text);
+}
+
+/* --- Übersicht (dashboard) -------------------------------------------- */
+
+html[data-theme]:not([data-theme="light"]) .dashboard-title-bar h1,
+html[data-theme]:not([data-theme="light"]) .dashboard-card h2,
+html[data-theme]:not([data-theme="light"]) .stat-value {
+  color: var(--th-text);
+}
+
+html[data-theme]:not([data-theme="light"]) .dashboard-title-bar .subtitle,
+html[data-theme]:not([data-theme="light"]) .stat-label,
+html[data-theme]:not([data-theme="light"]) .stat-subtext {
+  color: var(--th-text-2);
+}
+
+html[data-theme]:not([data-theme="light"]) .stat-card,
+html[data-theme]:not([data-theme="light"]) .dashboard-card {
+  background: var(--th-surface);
+  border-color: var(--th-line);
+  border-radius: var(--th-radius-card);
+  box-shadow: var(--th-card-shadow);
+}
+
+html[data-theme]:not([data-theme="light"]) .recent-trackings-table th {
+  background-color: var(--th-surface-2);
+  color: var(--th-text-2);
+  border-bottom-color: var(--th-line);
+}
+
+html[data-theme]:not([data-theme="light"]) .recent-trackings-table td {
+  color: var(--th-text);
+  border-bottom-color: var(--th-line);
+}
+
+html[data-theme]:not([data-theme="light"]) .recent-trackings-table tbody tr:hover {
+  background-color: var(--th-surface-2);
+}
+
+/* Badges im dunklen Schema: halbtransparent statt Pastell */
+html[data-theme="dark"] .badge-underweight { background-color: var(--th-badge-under-bg); color: var(--th-badge-under); }
+html[data-theme="dark"] .badge-normal { background-color: var(--th-badge-normal-bg); color: var(--th-badge-normal); }
+html[data-theme="dark"] .badge-overweight { background-color: var(--th-badge-over-bg); color: var(--th-badge-over); }
+html[data-theme="dark"] .badge-obese { background-color: var(--th-badge-obese-bg); color: var(--th-badge-obese); }
+
+/* --- Eintragen (forms, Tailwind-Klassen) ------------------------------ */
+
+html[data-theme]:not([data-theme="light"]) #weight-form .border-slate-300 {
+  border-color: var(--th-line);
+}
+
+html[data-theme]:not([data-theme="light"]) #weight-form .bg-white {
+  background-color: var(--th-input-bg);
+  color: var(--th-text);
+}
+
+html[data-theme]:not([data-theme="light"]) #weight-form .bg-blue-700 {
+  background-color: var(--th-accent);
+  color: var(--th-accent-text);
+}
+
+html[data-theme]:not([data-theme="light"]) #weight-form .bg-blue-700:hover {
+  background-color: var(--th-accent-hover);
+}
+
+html[data-theme]:not([data-theme="light"]) .text-slate-600 {
+  color: var(--th-text-2);
+}
+
+html[data-theme]:not([data-theme="light"]) .text-blue-700 {
+  color: var(--th-link);
+}
+
+/* --- Messungen (tabels) ----------------------------------------------- */
+
+html[data-theme]:not([data-theme="light"]) .bmi-table-page {
+  font-family: var(--th-font);
+}
+
+html[data-theme]:not([data-theme="light"]) .bmi-table-page table {
+  background: var(--th-surface);
+}
+
+html[data-theme]:not([data-theme="light"]) .bmi-table-page th,
+html[data-theme]:not([data-theme="light"]) .bmi-table-page td {
+  border-color: var(--th-line);
+  color: var(--th-text);
+}
+
+html[data-theme]:not([data-theme="light"]) .bmi-table-page th {
+  background: var(--th-surface-2);
+  color: var(--th-text-2);
+}
+
+/* --- Einstellungen ---------------------------------------------------- */
+
+html[data-theme]:not([data-theme="light"]) .settings-group {
+  box-shadow: var(--th-card-shadow);
+}
+
+/* --- KI-Assistent ----------------------------------------------------- */
+
+html[data-theme]:not([data-theme="light"]) .chat-container {
+  background: var(--th-surface);
+  border-color: var(--th-line);
+  border-radius: var(--th-radius-card);
+  box-shadow: var(--th-card-shadow);
+  font-family: var(--th-font);
+}
+
+html[data-theme]:not([data-theme="light"]) .chat-header {
+  background: var(--th-header-bg);
+  color: var(--th-header-text);
+}
+
+html[data-theme]:not([data-theme="light"]) .chat-header .status {
+  color: var(--th-header-text);
+  opacity: 0.75;
+}
+
+html[data-theme]:not([data-theme="light"]) .chat-messages {
+  background: var(--th-bg);
+}
+
+html[data-theme]:not([data-theme="light"]) .message.bot {
+  background: var(--th-surface);
+  border-color: var(--th-line);
+  color: var(--th-text);
+}
+
+html[data-theme]:not([data-theme="light"]) .message.user {
+  background: var(--th-accent);
+  color: var(--th-accent-text);
+}
+
+html[data-theme]:not([data-theme="light"]) .chat-input-area {
+  background: var(--th-surface);
+  border-top-color: var(--th-line);
+}
+
+html[data-theme]:not([data-theme="light"]) .chat-input-area input {
+  background: var(--th-input-bg);
+  border-color: var(--th-line);
+  color: var(--th-text);
+}
+
+html[data-theme]:not([data-theme="light"]) .chat-input-area button {
+  background: var(--th-accent);
+  color: var(--th-accent-text);
+}
+
+html[data-theme]:not([data-theme="light"]) .chat-input-area button:hover {
+  background: var(--th-accent-hover);
+}
+
+/* =====================================================================
+   KI Hell / KI Dunkel: Typografie und Formen wie im ClaudeCoded-Redesign
+   ===================================================================== */
+
+:root:is([data-theme="ki-light"], [data-theme="ki-dark"]) body {
+  font-size: 14px;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Kopfzeile und Seitenleiste ruhig, nur durch Linien getrennt */
+:root:is([data-theme="ki-light"], [data-theme="ki-dark"]) .header {
+  box-shadow: none;
+  border-bottom: 1px solid var(--th-line);
+}
+
+:root:is([data-theme="ki-light"], [data-theme="ki-dark"]) .logo {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 15px;
+  font-weight: 600;
+  letter-spacing: 0;
+}
+
+:root:is([data-theme="ki-light"], [data-theme="ki-dark"]) .logo::before {
+  content: "";
+  width: 18px;
+  height: 10px;
+  border-radius: 3px;
+  background:
+    repeating-linear-gradient(90deg, transparent 0 3px, var(--th-header-bg) 3px 4px) top / 100% 40% no-repeat,
+    var(--th-accent);
+}
+
+:root:is([data-theme="ki-light"], [data-theme="ki-dark"]) .sidebar {
+  box-shadow: none;
+  border-right: 1px solid var(--th-line);
+}
+
+:root:is([data-theme="ki-light"], [data-theme="ki-dark"]) .sidebar a {
+  padding: 8px 12px;
+  font-size: 14px;
+  font-weight: 500;
+  transition: background-color 150ms cubic-bezier(0.22, 1, 0.36, 1), color 150ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+:root:is([data-theme="ki-light"], [data-theme="ki-dark"]) .sidebar a:hover {
+  transform: none;
+}
+
+:root:is([data-theme="ki-light"], [data-theme="ki-dark"]) .footer {
+  border-top: 1px solid var(--th-line);
+  font-family: var(--th-font-mono);
+  font-size: 12px;
+}
+
+:root:is([data-theme="ki-light"], [data-theme="ki-dark"]) custom-body {
+  border: 1px solid var(--th-line);
+}
+
+/* Überschriften leichter, Kennzahlen mit Tabellenziffern */
+:root:is([data-theme="ki-light"], [data-theme="ki-dark"]) .dashboard-title-bar h1,
+:root:is([data-theme="ki-light"], [data-theme="ki-dark"]) .bmi-table-page h1,
+:root:is([data-theme="ki-light"], [data-theme="ki-dark"]) .page-title,
+:root:is([data-theme="ki-light"], [data-theme="ki-dark"]) #custom-body h1 {
+  font-size: 28px;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+}
+
+:root:is([data-theme="ki-light"], [data-theme="ki-dark"]) .dashboard-card h2 {
+  font-size: 15px;
+  font-weight: 500;
+}
+
+:root:is([data-theme="ki-light"], [data-theme="ki-dark"]) .stat-label,
+:root:is([data-theme="ki-light"], [data-theme="ki-dark"]) .settings-group__title {
+  text-transform: none;
+  letter-spacing: 0;
+  font-size: 13px;
+  font-weight: 400;
+}
+
+:root:is([data-theme="ki-light"], [data-theme="ki-dark"]) .stat-value {
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+}
+
+:root:is([data-theme="ki-light"], [data-theme="ki-dark"]) .dashboard-title-bar .subtitle,
+:root:is([data-theme="ki-light"], [data-theme="ki-dark"]) .stat-subtext {
+  font-family: var(--th-font-mono);
+  font-size: 12px;
+  color: var(--th-text-3);
+}
+
+/* Tabellen: keine Kästchen, nur Trennlinien */
+:root:is([data-theme="ki-light"], [data-theme="ki-dark"]) .recent-trackings-table th,
+:root:is([data-theme="ki-light"], [data-theme="ki-dark"]) .bmi-table-page th {
+  background: transparent;
+  color: var(--th-text-3);
+  font-size: 12px;
+  font-weight: 500;
+  border-bottom: 1px solid var(--th-line);
+}
+
+:root:is([data-theme="ki-light"], [data-theme="ki-dark"]) .bmi-table-page table {
+  border-collapse: separate;
+  border-spacing: 0;
+  border: 1px solid var(--th-line);
+  border-radius: var(--th-radius-card);
+  overflow: hidden;
+}
+
+:root:is([data-theme="ki-light"], [data-theme="ki-dark"]) .bmi-table-page th,
+:root:is([data-theme="ki-light"], [data-theme="ki-dark"]) .bmi-table-page td {
+  border: 0;
+  border-bottom: 1px solid var(--th-line);
+  padding: 12px;
+}
+
+:root:is([data-theme="ki-light"], [data-theme="ki-dark"]) .bmi-table-page tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+:root:is([data-theme="ki-light"], [data-theme="ki-dark"]) .recent-trackings-table tbody tr:hover,
+:root:is([data-theme="ki-light"], [data-theme="ki-dark"]) .bmi-table-page tbody tr:hover {
+  background-color: var(--th-hover);
+}
+
+/* BMI-Kategorie als Punkt plus Text statt Pille */
+:root:is([data-theme="ki-light"], [data-theme="ki-dark"]) .badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0;
+  border-radius: 0;
+  background: transparent;
+  color: var(--th-text-2);
+  font-size: 14px;
+  font-weight: 400;
+}
+
+:root:is([data-theme="ki-light"], [data-theme="ki-dark"]) .badge::before {
+  content: "";
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--badge-dot, var(--th-text-3));
+}
+
+:root:is([data-theme="ki-light"], [data-theme="ki-dark"]) .badge-underweight { --badge-dot: var(--th-cat-under); }
+:root:is([data-theme="ki-light"], [data-theme="ki-dark"]) .badge-normal { --badge-dot: var(--th-cat-normal); }
+:root:is([data-theme="ki-light"], [data-theme="ki-dark"]) .badge-overweight { --badge-dot: var(--th-cat-over); }
+:root:is([data-theme="ki-light"], [data-theme="ki-dark"]) .badge-obese { --badge-dot: var(--th-cat-obese); }
+
+/* Eingabefelder und Buttons wie im Redesign */
+:root:is([data-theme="ki-light"], [data-theme="ki-dark"]) .field__input,
+:root:is([data-theme="ki-light"], [data-theme="ki-dark"]) #weight-form input {
+  border-color: var(--th-line-strong);
+  border-radius: var(--th-radius);
+  background: var(--th-input-bg);
+}
+
+:root:is([data-theme="ki-light"], [data-theme="ki-dark"]) .field__input:focus-visible,
+:root:is([data-theme="ki-light"], [data-theme="ki-dark"]) #weight-form input:focus {
+  outline: none;
+  border-color: var(--th-accent);
+  box-shadow: 0 0 0 3px var(--th-accent-soft);
+}
+
+:root:is([data-theme="ki-light"], [data-theme="ki-dark"]) .button,
+:root:is([data-theme="ki-light"], [data-theme="ki-dark"]) #weight-form button {
+  border-radius: var(--th-radius);
+  font-weight: 500;
+}
+
+:root:is([data-theme="ki-light"], [data-theme="ki-dark"]) .field__label {
+  color: var(--th-text-2);
+  font-size: 13px;
+}
+
+/* =====================================================================
+   Weihnachten: Schnee, Zuckerstange, Baum
+   ===================================================================== */
+
+:root[data-theme="christmas"] .header {
+  position: relative;
+  overflow: hidden;
+  border-bottom: 6px solid transparent;
+  border-image: repeating-linear-gradient(-45deg, #b3261e 0 10px, #fffdf8 10px 20px) 6;
+  background-image:
+    radial-gradient(circle, rgba(255, 255, 255, 0.85) 1.5px, transparent 2px),
+    radial-gradient(circle, rgba(255, 255, 255, 0.55) 1px, transparent 1.5px);
+  background-size: 60px 60px, 34px 34px;
+  background-position: 0 0, 17px 11px;
+  animation: bmi-snow 18s linear infinite;
+}
+
+@keyframes bmi-snow {
+  to {
+    background-position: 30px 60px, 0 79px;
+  }
+}
+
+:root[data-theme="christmas"] .logo {
+  font-family: var(--th-font-heading);
+  color: var(--th-header-text);
+}
+
+:root[data-theme="christmas"] .logo::before {
+  content: "🎄 ";
+}
+
+:root[data-theme="christmas"] .footer::after {
+  content: "Frohe Weihnachten ✨";
+  margin-left: auto;
+  color: var(--th-gold);
+  font-family: var(--th-font-heading);
+  font-style: italic;
+}
+
+:root[data-theme="christmas"] .sidebar a:hover {
+  box-shadow: inset 3px 0 0 var(--th-gold);
+}
+
+:root[data-theme="christmas"] custom-body {
+  border-top: 4px solid var(--th-accent);
+}
+
+:root[data-theme="christmas"] .dashboard-title-bar h1,
+:root[data-theme="christmas"] .dashboard-card h2,
+:root[data-theme="christmas"] .bmi-table-page h1,
+:root[data-theme="christmas"] .page-title,
+:root[data-theme="christmas"] #custom-body h1 {
+  font-family: var(--th-font-heading);
+}
+
+:root[data-theme="christmas"] .stat-card {
+  border-top: 3px solid var(--th-gold);
+}
+
+:root[data-theme="christmas"] .settings-group {
+  border-top: 3px solid var(--th-gold);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root[data-theme="christmas"] .header {
+    animation: none;
+  }
+}

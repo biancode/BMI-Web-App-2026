@@ -9,6 +9,14 @@
     <title>BMI Calculator</title>
 
     <link rel="stylesheet" href="index.css">
+    <link rel="stylesheet" href="../shared/themes.css">
+    <script>
+        /* Zuletzt gewähltes Farbschema sofort setzen, damit nichts aufblitzt */
+        try {
+            const cachedTheme = localStorage.getItem("bmi-tracker:theme");
+            if (cachedTheme) document.documentElement.setAttribute("data-theme", cachedTheme);
+        } catch (error) { /* kein localStorage verfügbar */ }
+    </script>
 </head>
 
 <body>
@@ -28,6 +36,7 @@
             <div><a href="#" onclick="LoadPage('../forms/forms.html'); return false;">forms</a></div>
             <div><a href="#" onclick="LoadPage('../tabels/table.html'); return false;">Tabelle</a></div>
             <div><a href="#" onclick="LoadPage('../settings/settings.html'); return false;">Einstellungen</a></div>
+            <div><a href="#" onclick="LoadPage('../ai/ai.html'); return false;">AI-Chatbot</a></div>
 
         </div>
 
@@ -52,7 +61,23 @@
 
     </div>
 
+    <script src="../shared/app-settings.js"></script>
+    <script src="../shared/storage.js"></script>
     <script>
+        const APP_THEMES = ["light", "dark", "ki-light", "ki-dark", "christmas"];
+
+        /* Gespeichertes Farbschema für die ganze App anwenden */
+        (async () => {
+            try {
+                const settings = await BmiStorage.getSettings();
+                const theme = APP_THEMES.includes(settings?.theme) ? settings.theme : "light";
+                document.documentElement.setAttribute("data-theme", theme);
+                localStorage.setItem("bmi-tracker:theme", theme);
+            } catch (error) {
+                console.warn("Farbschema konnte nicht geladen werden:", error);
+            }
+        })();
+
         async function LoadPage(url)
         {
             try
@@ -61,7 +86,7 @@
                 const container = document.getElementById("custom-body");
                 if (!container) return;
 
-                const response = await fetch(url);
+                const response = await fetch(url, { cache: "no-store" });
                 if (!response.ok) {
                     throw new Error(`Failed to load ${url}: ${response.status} ${response.statusText}`);
                 }
@@ -98,34 +123,16 @@
 
                 // Load and execute scripts in order
                 for (const script of scripts) {
+                    // ES-Module (z. B. /@vite/client im Dev-Server) laufen nicht über new Function
+                    if (script.type === "module") continue;
                     const src = script.getAttribute("src");
                     if (src) {
                         const scriptUrl = new URL(src, new URL(url, window.location.href)).href;
-                        if (scriptUrl.startsWith("http://") || scriptUrl.startsWith("https://")) {
-                            await new Promise((resolve) => {
-                                const existing = document.querySelector(`script[src="${scriptUrl}"]`);
-                                if (existing) {
-                                    resolve();
-                                    return;
-                                }
-                                const scriptElem = document.createElement("script");
-                                scriptElem.src = scriptUrl;
-                                scriptElem.onload = () => resolve();
-                                scriptElem.onerror = () => resolve();
-                                document.head.appendChild(scriptElem);
-                            });
-                        } else {
-                            try {
-                                const scriptRes = await fetch(scriptUrl);
-                                if (scriptRes.ok) {
-                                    const scriptContent = await scriptRes.text();
-                                    const fn = new Function(scriptContent);
-                                    fn();
-                                }
-                            } catch (scriptErr) {
-                                console.error("Error executing script:", scriptUrl, scriptErr);
-                            }
-                        }
+                        const scriptRes = await fetch(scriptUrl, { cache: "no-store" });
+                        if (!scriptRes.ok) throw new Error(`Script konnte nicht geladen werden: ${scriptUrl}`);
+                        const scriptContent = await scriptRes.text();
+                        // Jede Seite beim Öffnen neu initialisieren; Variablen bleiben lokal.
+                        new Function(scriptContent)();
                     } else if (script.textContent.trim()) {
                         try {
                             const fn = new Function(script.textContent);
