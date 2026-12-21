@@ -10,7 +10,8 @@ const DEFAULT_SETTINGS = {
   theme: "light",
 };
 
-const THEMES = ["light", "dark"];
+const THEMES = ["light", "dark", "ki-light", "ki-dark", "christmas"];
+const THEME_CACHE_KEY = "bmi-tracker:theme";
 const GENDERS = ["", "female", "male", "diverse"];
 
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
@@ -31,8 +32,20 @@ function normalizeSettings(raw) {
   return settings;
 }
 
-function applyTheme(theme) {
+/* Vorschau ohne persist; nach Laden/Speichern merkt sich die App das Schema für den nächsten Start. */
+function applyTheme(theme, { persist = false } = {}) {
   document.documentElement.setAttribute("data-theme", theme);
+  if (!persist) return;
+  try {
+    localStorage.setItem(THEME_CACHE_KEY, theme);
+  } catch (error) {
+    /* kein localStorage verfügbar */
+  }
+}
+
+function currentTheme() {
+  const theme = document.documentElement.getAttribute("data-theme");
+  return THEMES.includes(theme) ? theme : DEFAULT_SETTINGS.theme;
 }
 
 function readForm(form) {
@@ -171,8 +184,9 @@ function initSettings() {
   const passwordStatus = document.getElementById("password-status");
   const showPasswords = document.getElementById("show-passwords");
 
-  fillForm(form, DEFAULT_SETTINGS);
-  applyTheme(DEFAULT_SETTINGS.theme);
+  /* Aktives Schema nicht auf den Standard zurücksetzen, bis die Einstellungen geladen sind */
+  fillForm(form, { ...DEFAULT_SETTINGS, theme: currentTheme() });
+  let savedTheme = currentTheme();
 
   async function loadSettings() {
   return fetchSettings()
@@ -180,7 +194,8 @@ function initSettings() {
       if (!remote) return;
       const settings = normalizeSettings(remote);
       fillForm(form, settings);
-      applyTheme(settings.theme);
+      savedTheme = settings.theme;
+      applyTheme(settings.theme, { persist: true });
     })
     .catch((error) => {
       showStatus(status, `Laden fehlgeschlagen: ${error.message}`, "error");
@@ -191,6 +206,16 @@ function initSettings() {
   /* Das Theme wirkt sofort, auch ohne Speichern. */
   form.elements.theme.forEach((radio) => {
     radio.addEventListener("change", (event) => applyTheme(event.target.value));
+  });
+
+  /* Wird die Seite ohne Speichern verlassen, gilt wieder das gespeicherte Schema */
+  window.bmiSettingsNav?.abort();
+  window.bmiSettingsNav = new AbortController();
+  document.querySelectorAll(".sidebar a").forEach((link) => {
+    link.addEventListener("click", () => {
+      if (form.isConnected && currentTheme() !== savedTheme) applyTheme(savedTheme);
+      window.bmiSettingsNav.abort();
+    }, { signal: window.bmiSettingsNav.signal });
   });
 
   form.addEventListener("submit", async (event) => {
@@ -207,10 +232,10 @@ function initSettings() {
       return;
     }
 
-    applyTheme(values.theme);
-
     try {
       await uploadSettings(values);
+      savedTheme = values.theme;
+      applyTheme(values.theme, { persist: true });
       showStatus(status, "Gespeichert", "success");
     } catch (error) {
       showStatus(status, `Speichern fehlgeschlagen: ${error.message}`, "error");

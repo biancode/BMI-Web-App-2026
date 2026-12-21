@@ -162,6 +162,12 @@ function renderTrackingsTable(trackings) {
  * Renders the BMI progression chart.
  * @param {BmiTracking[]} trackings
  */
+/** Farbe aus dem aktiven Farbschema (src/shared/themes.css), sonst der bisherige Wert. */
+function themeColor(name, fallback) {
+    const value = getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+    return value || fallback;
+}
+
 function renderChart(trackings) {
     const canvas = document.getElementById('myChart');
     if (!canvas || typeof Chart === 'undefined') return;
@@ -171,6 +177,10 @@ function renderChart(trackings) {
     if (!validBmis.length) return;
     const labels = trackings.map((t) => t.formattedDate);
     const bmiValues = trackings.map((t) => t.bmi);
+    const lineColor = themeColor('--th-chart-line', '#2563eb');
+    const textColor = themeColor('--th-chart-text', Chart.defaults.color);
+    const gridColor = themeColor('--th-chart-grid', Chart.defaults.borderColor);
+    const axis = { ticks: { color: textColor }, grid: { color: gridColor } };
 
     new Chart(canvas, {
         type: 'line',
@@ -180,13 +190,13 @@ function renderChart(trackings) {
                 {
                     label: 'BMI History',
                     data: bmiValues,
-                    borderColor: '#2563eb',
-                    backgroundColor: 'rgba(37, 99, 235, 0.1)',
+                    borderColor: lineColor,
+                    backgroundColor: themeColor('--th-chart-fill', 'rgba(37, 99, 235, 0.1)'),
                     borderWidth: 3,
                     fill: true,
                     tension: 0.3,
-                    pointBackgroundColor: '#2563eb',
-                    pointBorderColor: '#ffffff',
+                    pointBackgroundColor: lineColor,
+                    pointBorderColor: themeColor('--th-surface', '#ffffff'),
                     pointBorderWidth: 2,
                     pointRadius: 5,
                     pointHoverRadius: 7
@@ -201,24 +211,31 @@ function renderChart(trackings) {
                     min: Math.floor(Math.min(...validBmis) - 2),
                     max: Math.ceil(Math.max(...validBmis) + 2),
                     ticks: {
-                        stepSize: 1
+                        stepSize: 1,
+                        color: textColor
                     },
+                    grid: axis.grid,
                     title: {
                         display: true,
-                        text: 'BMI'
+                        text: 'BMI',
+                        color: textColor
                     }
                 },
                 x: {
+                    ticks: axis.ticks,
+                    grid: axis.grid,
                     title: {
                         display: true,
-                        text: 'Tracked Date'
+                        text: 'Tracked Date',
+                        color: textColor
                     }
                 }
             },
             plugins: {
                 legend: {
                     display: true,
-                    position: 'top'
+                    position: 'top',
+                    labels: { color: textColor }
                 },
                 tooltip: {
                     callbacks: {
